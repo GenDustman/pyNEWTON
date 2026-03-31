@@ -5,12 +5,19 @@ import utils
 import awkward_pandas
 from array import array
 import multiprocessing
+import os
+import time
 import tqdm
 import sys
 
-def _init_worker(items):
+trap_integral = getattr(np, "trapezoid", np.trapz)
+
+def _init_worker(items, base_seed):
     import utils
+    import numpy as np
+    import os
     utils._ITEMS = items
+    np.random.seed((int(base_seed) + os.getpid()) % (2**32))
 
 def _call_sampleEvent(Enu):
     import utils
@@ -46,6 +53,14 @@ if __name__ == "__main__":  # required on macOS / Windows
   else:
     angle_sampling_type = "newton" #'mudar' uses haxton angle plot for muDAR source, 
                                   #'newton' uses default NEWTON angle sampling
+
+  if len(sys.argv)>=5:
+    base_seed = int(sys.argv[4])
+  else:
+    base_seed = time.time_ns() % (2**32)
+
+  np.random.seed(base_seed)
+  print(f"Using pyNEWTON RNG seed {base_seed}")
 
   #############################
   ##NEUTRINO SOURCE PARAMTERS##
@@ -160,8 +175,8 @@ if __name__ == "__main__":  # required on macOS / Windows
   neutrino_energy_probs = folded_spectrum / folded_spectrum.sum()
 
   #Calculate flux-averaged spectrum
-  num = np.trapezoid(xs_cm2_interp * dar_spectrum, energies_MeV_interp)
-  den = np.trapezoid(dar_spectrum, energies_MeV_interp)
+  num = trap_integral(xs_cm2_interp * dar_spectrum, energies_MeV_interp)
+  den = trap_integral(dar_spectrum, energies_MeV_interp)
   flux_averaged_xs = num / den
   flux_averaged_xs_naturalunits = flux_averaged_xs/utils.hbar_c_squared
   print(f"Flux-averaged cross section is {flux_averaged_xs:.3e} cm2")
@@ -232,7 +247,7 @@ if __name__ == "__main__":  # required on macOS / Windows
     print("Error! Invalid sampling type")
     sys.exit()
 
-  with multiprocessing.Pool(nCPU,initializer=_init_worker,initargs=(items,)) as pool:
+  with multiprocessing.Pool(nCPU,initializer=_init_worker,initargs=(items,base_seed)) as pool:
     results = list(tqdm.tqdm(pool.imap(_call_sampleEvent, sampled_neutrino_energies_MeV, chunksize=200),total=len(sampled_neutrino_energies_MeV)))
     
   #########
@@ -245,7 +260,7 @@ if __name__ == "__main__":  # required on macOS / Windows
     outFile.write(line)
 
     for res in results:
-      header,inParticles,outParticles = res[i],res[i],res[i]
+      header,inParticles,outParticles = res[0],res[1],res[2]
       
       #Event header
       Ni = len(inParticles)

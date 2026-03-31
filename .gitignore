@@ -1,1 +1,7 @@
 *DS_Store
+#ignore plots pdf and root files
+*.pdf
+*.root
+*.png
+*.jpg
+*.jpeg

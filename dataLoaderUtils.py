@@ -51,8 +51,9 @@ def loadNazakatoPartialXSData(fname,xs_threshold=1e-46):
   #Adjust parity: 1 = '-', 0 = '+'
   df['Parity'] = df['Parity'].map({1: '-', 0: '+'})
 
-  #We set xs values less than threshold to 0. These are below the range shown on the plot
-  df[df[["XS@20","XS@40","XS@60"]] <= xs_threshold] = 0.0
+  # Only zero the cross-section columns; newer pandas rejects mixed-type frame assignment here.
+  xs_cols = ["XS@20", "XS@40", "XS@60"]
+  df.loc[:, xs_cols] = df[xs_cols].mask(df[xs_cols] <= xs_threshold, 0.0)
 
   return df['Energy'].values,df['J'].values,df['Parity'].values,df['XS@20'].values,df['XS@40'].values,df['XS@60'].values
   
