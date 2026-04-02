@@ -11,7 +11,7 @@ import uproot
 
 
 PLOT_CONFIG = {
-    "input_file": "/raid1/genli/G4d2o_simulations/pynewton_prod_mudar_10x100k/pynewton_prod_mudar_100k_000.root",
+    "input_file": "/home/genli/pyNEWTON/checks/generated/pynewton_mudar_1M.root",
     "output_plot": "/home/genli/pyNEWTON/checks/plots/electron_ke_vs_theta_mudar_100000_thesis.png",
     "energy": "kinetic",
     "xbins": 180,
@@ -131,7 +131,7 @@ def main():
         energy,
         theta_deg,
         bins=[args.xbins, args.ybins],
-        range=[[0.0, x_max], [0.0, 180.0]],
+        range=[[0.0, 40.0], [0.0, 180.0]],
     )
 
     fig, ax = plt.subplots(constrained_layout=True)
@@ -149,8 +149,8 @@ def main():
     colorbar.set_label("Events per bin", labelpad=10)
 
     ax.set_xlabel(x_label)
-    ax.set_ylabel(r"Electron scattering angle, $\theta_\nu$ [deg]")
-    ax.set_xlim(0.0, x_max)
+    ax.set_ylabel(r"Electron scattering angle, $\theta_{e\nu}$ [deg]")
+    ax.set_xlim(0.0, 40)
     ax.set_ylim(0.0, 180.0)
     ax.xaxis.set_minor_locator(AutoMinorLocator())
     ax.yaxis.set_major_locator(MultipleLocator(20.0))
